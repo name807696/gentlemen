@@ -1,8 +1,11 @@
 ﻿extern alias NuGetCoreRef;
 using Microsoft.WindowsAzure.Storage;
 using Newtonsoft.Json.Linq;
+using NuGet.Services.Work.Helpers;
 using System;
 using System.Collections.Generic;
+using System.Data.SqlClient;
+using System.Diagnostics.Tracing;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -53,7 +56,7 @@ namespace NuGet.Services.Work.Jobs
             return String.Format(stringFormat, Id, Version.ToString(), SourcePublished.ToString("O"), Deleted.HasValue ? Deleted.Value.ToString("O") : nullString);
         }
     }
-    public class NuGetV2RepositoryMirrorDeletor
+    public class NuGetV2RepositoryMirrorPackageDeletor
     {
         public const string PackageIndexKey = "packageIndex";
         private const string CountDateTimeRangeFormat = "Packages/$count/?$filter=Published ge DateTime'{0}' and Published lt DateTime'{1}'";
@@ -104,7 +107,7 @@ namespace NuGet.Services.Work.Jobs
             for(int i = startIndex; i < endIndex; i++)
             {
                 var destPackage = destinationPackages[i];
-                var destPackageInSource = sourcePackages.Where(s => String.Equals(s.Id, destPackage.Id) && s.Version.Equals(destPackage.Version)).Single();
+                var destPackageInSource = sourcePackages.Where(s => String.Equals(s.Id, destPackage.Id) && s.Version.Equals(destPackage.Version)).SingleOrDefault();
                 if(destPackageInSource == null)
                 {
                     // This destination package is not present in source
@@ -134,6 +137,7 @@ namespace NuGet.Services.Work.Jobs
 
             if(start == end)
             {
+                NuGetV2RepositoryMirrorPackageDeletorEventSource.Log.StartEqualsEnd(start.ToString("O"), (endIndex - startIndex));
                 return GetDeletedPackageIndices(sourceUri, destinationPackages, startIndex, endIndex, start);
             }
 
@@ -163,6 +167,7 @@ namespace NuGet.Services.Work.Jobs
             }
 
             var diffCount = rightCount - leftCount;
+            NuGetV2RepositoryMirrorPackageDeletorEventSource.Log.DiffCountBetween(start.ToString("O"), end.ToString("O"), diffCount);
 
             var midIndex = (startIndex + endIndex) / 2;
             var mid = destinationPackages[midIndex].SourcePublished;
@@ -225,5 +230,62 @@ namespace NuGet.Services.Work.Jobs
 
             return list;
         }
+
+        public static async Task DeletePackages(Uri sourceUri, JObject mirrorJson, CloudStorageAccount account, SqlConnectionStringBuilder cstr)
+        {
+            var minPackagesToBeDeleted = GetDeletedPackages(sourceUri, mirrorJson);
+            NuGetV2RepositoryMirrorPackageDeletorEventSource.Log.TotalNumberOfPackagesToBeDeleted(minPackagesToBeDeleted.Count);
+            using(var connection = new SqlConnection(cstr.ConnectionString))
+            {
+                await connection.OpenAsync();
+                foreach(var minPackage in minPackagesToBeDeleted)
+                {
+                    var dynamicPackages = await PackageDeletor.GetDeletePackages(account, connection, minPackage.Id, minPackage.Version.ToString(), allVersions: false);
+                    foreach (var dynamicPackage in dynamicPackages)
+                    {
+                        NuGetV2RepositoryMirrorPackageDeletorEventSource.Log.DeletingPackage(minPackage.ToString());
+                        await PackageDeletor.DeletePackage(dynamicPackage, connection, account);
+                        NuGetV2RepositoryMirrorPackageDeletorEventSource.Log.DeletedPackage(minPackage.ToString(), DateTime.UtcNow.ToString("O"));
+                    }
+                }
+            }
+        }
+    }
+
+    public class NuGetV2RepositoryMirrorPackageDeletorEventSource : EventSource
+    {
+        public static readonly NuGetV2RepositoryMirrorPackageDeletorEventSource Log = new NuGetV2RepositoryMirrorPackageDeletorEventSource();
+
+        private NuGetV2RepositoryMirrorPackageDeletorEventSource() { }
+
+        [Event(
+            eventId: 1,
+            Level = EventLevel.Informational,
+            Message = "Difference in count between startDate {0} and endDate {1} is {2}")]
+        public void DiffCountBetween(string startDate, string endDate, int diffCount) { WriteEvent(1, startDate, endDate, diffCount); }
+
+        [Event(
+            eventId: 2,
+            Level = EventLevel.Informational,
+            Message = "'start' == 'end'. It is {0}. Simply iterate through the packages. DiffCount = {1}")]
+        public void StartEqualsEnd(string startAndEnd, int diffCount) { WriteEvent(2, startAndEnd, diffCount); }
+
+        [Event(
+            eventId: 3,
+            Level = EventLevel.Informational,
+            Message = "Total number of packages to be deleted : {0}")]
+        public void TotalNumberOfPackagesToBeDeleted(int totalDiffCount) { WriteEvent(3, totalDiffCount); }
+
+        [Event(
+            eventId: 4,
+            Level = EventLevel.Informational,
+            Message = "Deleting package {0}...")]
+        public void DeletingPackage(string package) { WriteEvent(4, package); }
+
+        [Event(
+            eventId: 5,
+            Level = EventLevel.Informational,
+            Message = "Deleted package {0}. Delete time is {1}")]
+        public void DeletedPackage(string package, string deleteTime) { WriteEvent(5, package, deleteTime); }
     }
 }
