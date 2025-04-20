@@ -8,68 +8,27 @@ using System.Threading.Tasks;
 
 namespace NuGet.Services.ServiceModel
 {
-    public class DatacenterName : IEquatable<DatacenterName>
+    public struct DatacenterName : IEquatable<DatacenterName>
     {
-        private static readonly Regex ParseRegex = new Regex("^(?<env>.*)-(?<dc>.*)$", RegexOptions.IgnoreCase);
-        private static readonly string ToStringFormat = "{0}-{1}";
+        private static readonly Regex Parser = new Regex(@"^-(?<dc>[0-9]+)(?<rest>.+)?$", RegexOptions.IgnoreCase);
+
+        public static readonly DatacenterName Empty = new DatacenterName();
         
-        public string Environment { get; private set; }
+        public EnvironmentName Environment { get; private set; }
         public int Id { get; private set; }
 
-        public DatacenterName(string environment, int id)
+        public DatacenterName(EnvironmentName environment, int id)
+            : this()
         {
+            Guard.NonNegative(id, "id");
+
             Environment = environment;
             Id = id;
         }
 
-        public static bool TryParse(string name, out DatacenterName parsed)
-        {
-            parsed = null;
-
-            var match = ParseRegex.Match(name);
-            if (!match.Success)
-            {
-                return false;
-            }
-            int dc;
-            if (!Int32.TryParse(match.Groups["dc"].Value, out dc))
-            {
-                return false;
-            }
-            parsed = new DatacenterName(
-                match.Groups["env"].Value,
-                dc);
-            return true;
-        }
-
-        public static DatacenterName Parse(string name)
-        {
-            DatacenterName parsed;
-            if (!TryParse(name, out parsed))
-            {
-                throw new FormatException(Strings.DatacenterName_InvalidName);
-            }
-            return parsed;
-        }
-
-        public override string ToString()
-        {
-            return String.Format(CultureInfo.InvariantCulture,
-                ToStringFormat,
-                Environment,
-                Id);
-        }
-
         public override bool Equals(object obj)
         {
-            return Equals(obj as DatacenterName);
-        }
-
-        public bool Equals(DatacenterName other)
-        {
-            return other != null &&
-                String.Equals(Environment, other.Environment, StringComparison.OrdinalIgnoreCase) &&
-                Id == other.Id;
+            return obj is DatacenterName && Equals((DatacenterName)obj);
         }
 
         public override int GetHashCode()
@@ -78,6 +37,67 @@ namespace NuGet.Services.ServiceModel
                 .Add(Environment)
                 .Add(Id)
                 .CombinedHash;
+        }
+
+        public bool Equals(DatacenterName other)
+        {
+            return Equals(Environment, other.Environment) &&
+                Id == other.Id;
+        }
+
+        public override string ToString()
+        {
+            return Environment.ToString() + "-" + Id.ToString();
+        }
+
+        public static DatacenterName Parse(string input)
+        {
+            DatacenterName result;
+            if (!TryParse(input, out result))
+            {
+                throw new FormatException(String.Format(
+                    CultureInfo.CurrentCulture,
+                    Strings.DatacenterName_InvalidName,
+                    input));
+            }
+            return result;
+        }
+
+        public static bool TryParse(string input, out DatacenterName result)
+        {
+            string _;
+            return TryParseCore(input, out result, out _);
+        }
+
+        internal static bool TryParseCore(string input, out DatacenterName result, out string remainder)
+        {
+            result = DatacenterName.Empty;
+            remainder = null;
+
+            // Parse the environment name portion
+            EnvironmentName envName;
+            string dcPart;
+            if (!EnvironmentName.TryParseCore(input, out envName, out dcPart) || String.IsNullOrEmpty(dcPart))
+            {
+                return false;
+            }
+
+            var match = Parser.Match(dcPart);
+            if (!match.Success)
+            {
+                return false;
+            }
+            else
+            {
+                result = new DatacenterName(
+                    envName,
+                    Int32.Parse(match.Groups["dc"].Value));
+                if (match.Groups["rest"].Success)
+                {
+                    remainder = match.Groups["rest"].Value;
+                }
+                return true;
+            }
         }
     }
 }

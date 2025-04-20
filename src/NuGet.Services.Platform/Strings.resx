@@ -121,10 +121,10 @@
     <value>This request cannot be performed over an insecure connection. Retry your request using HTTPS.</value>
   </data>
   <data name="DatacenterName_InvalidName" xml:space="preserve">
-    <value>Expected a name in the format: "&lt;environment&gt;_DC&lt;datacenter id&gt;"</value>
+    <value>'{0}' is not a valid Datacenter Name. Expected a name in the format: "&lt;product&gt;-&lt;environment&gt;-&lt;datacenter id&gt;"</value>
   </data>
-  <data name="Datacenter_InvalidName" xml:space="preserve">
-    <value>Expected a name in the format: '&lt;index&gt;-&lt;id&gt;'</value>
+  <data name="EnvironmentName_InvalidName" xml:space="preserve">
+    <value>'{0}' is not a valid Environment Name. Expected a name in the format: "&lt;product&gt;-&lt;environment&gt;"</value>
   </data>
   <data name="MaxSizeStream_PositionIsPastMaximumAllowedLength" xml:space="preserve">
     <value>Operation would cause current position to move beyond the maximum allowed read length of {1}</value>
@@ -165,8 +165,11 @@
   <data name="ServiceDefinition_TypeMustInheritFromNuGetService" xml:space="preserve">
     <value>The service type must inherit from NuGetService</value>
   </data>
+  <data name="ServiceHostInstanceName_InvalidName" xml:space="preserve">
+    <value>'{0}' is not a valid Service Host Instance Name. Expected a name in the format: "&lt;product&gt;-&lt;environment&gt;-&lt;datacenter id&gt;-&lt;host name&gt;_IN&lt;instance id&gt;"</value>
+  </data>
   <data name="ServiceHostName_InvalidName" xml:space="preserve">
-    <value>Expected a name in the format: "&lt;environment&gt;_DC&lt;datacenter id&gt;_&lt;name&gt;"</value>
+    <value>'{0}' is not a valid Service Host Name. Expected a name in the format: "&lt;product&gt;-&lt;environment&gt;-&lt;datacenter id&gt;-&lt;host name&gt;"</value>
   </data>
   <data name="ServiceHost_DoesNotSupportEndpoints" xml:space="preserve">
     <value>This host does not support IP endpoints</value>
@@ -174,7 +177,7 @@
   <data name="ServiceHost_NotAValidServiceType" xml:space="preserve">
     <value>'{0}' is not a valid NuGetService, it must inherit from NuGet.Services.NuGetService</value>
   </data>
-  <data name="ServiceInstanceName_InvalidName" xml:space="preserve">
-    <value>Expected a name in the format: "&lt;environment&gt;_DC&lt;datacenter id&gt;_&lt;service host name&gt;_&lt;service name&gt;_IN&lt;service instance index&gt;"</value>
+  <data name="ServiceName_InvalidName" xml:space="preserve">
+    <value>'{0}' is not a valid Service Name. Expected a name in the format: "&lt;product&gt;-&lt;environment&gt;-&lt;datacenter id&gt;-&lt;host name&gt;_IN&lt;instance id&gt;-&lt;service name&gt;"</value>
   </data>
 </root>
