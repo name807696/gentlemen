@@ -7,5 +7,6 @@ namespace NuGet.Services.Operations.Model
 {
     public class Resource : EnvironmentComponentBase
     {
+        public Resource() : base() { }
     }
 }
