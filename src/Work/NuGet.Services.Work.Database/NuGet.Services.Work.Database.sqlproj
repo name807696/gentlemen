@@ -62,32 +62,39 @@
   </PropertyGroup>
   <ItemGroup>
     <Folder Include="Properties" />
+    <Folder Include="Functions" />
+    <Folder Include="Stored Procedures" />
+    <Folder Include="Tables" />
+    <Folder Include="Schemas" />
+    <Folder Include="Views" />
+    <Folder Include="User-Defined Types" />
   </ItemGroup>
   <ItemGroup>
-    <Build Include="private.table.InvocationsStore.sql" />
-    <Build Include="work.sproc.EnqueueInvocation.sql" />
-    <Build Include="work.sproc.CompleteInvocation.sql" />
-    <Build Include="work.sproc.SetInvocationStatus.sql" />
-    <Build Include="work.sproc.SuspendInvocation.sql" />
-    <Build Include="work.schema.sql" />
-    <Build Include="work.sproc.DequeueInvocation.sql" />
-    <Build Include="work.sproc.ExtendInvocation.sql" />
-    <Build Include="private.schema.sql" />
-    <Build Include="work.view.Invocations.sql" />
-    <Build Include="work.sproc.PurgeInvocations.sql" />
-    <Build Include="work.view.ActiveInvocations.sql" />
-    <Build Include="work.view.InvocationStatistics.sql" />
-    <Build Include="work.sproc.GetInvocationHistory.sql" />
-    <Build Include="work.view.InstanceStatistics.sql" />
-    <Build Include="work.JobStatistics.sql" />
-    <Build Include="work.type.IdList.sql" />
-    <Build Include="work.view.InvocationsByJobInstance.sql" />
+    <Build Include="Schemas\private.sql" />
+    <Build Include="Schemas\work.sql" />
+    <Build Include="Tables\private.InvocationsStore.sql" />
+    <Build Include="Views\work.JobStatistics.sql" />
+    <Build Include="Views\work.ActiveInvocations.sql" />
+    <Build Include="Views\work.InstanceStatistics.sql" />
+    <Build Include="Views\work.Invocations.sql" />
+    <Build Include="Views\work.InvocationsByJobInstance.sql" />
+    <Build Include="Views\work.InvocationStatistics.sql" />
+    <Build Include="Stored Procedures\work.CompleteInvocation.sql" />
+    <Build Include="Stored Procedures\work.DequeueInvocation.sql" />
+    <Build Include="Stored Procedures\work.EnqueueInvocation.sql" />
+    <Build Include="User-Defined Types\work.IdList.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="LocalDb.publish.xml" />
-    <None Include="int.publish.xml" />
     <None Include="NuGet.Services.Work.Database.nuspec" />
     <None Include="Deploy.ps1" />
+  </ItemGroup>
+  <ItemGroup>
+    <Build Include="Stored Procedures\work.ExtendInvocation.sql" />
+    <Build Include="Stored Procedures\work.GetInvocationHistory.sql" />
+    <Build Include="Stored Procedures\work.PurgeInvocations.sql" />
+    <Build Include="Stored Procedures\work.SetInvocationStatus.sql" />
+    <Build Include="Stored Procedures\work.SuspendInvocation.sql" />
   </ItemGroup>
   <Import Project="$(MSBuildExtensionsPath)\Microsoft\VisualStudio\v$(VisualStudioVersion)\SSDT\Microsoft.Data.Tools.Schema.SqlTasks.targets" />
 </Project>
