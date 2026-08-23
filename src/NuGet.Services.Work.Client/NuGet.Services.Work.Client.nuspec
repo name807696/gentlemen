@@ -6,8 +6,8 @@
         <title>$title$</title>
         <authors>$author$</authors>
         <owners>$author$</owners>
-        <licenseUrl>https://github.com/NuGet/NuGet.Services.Platform/blob/master/LICENSE</licenseUrl>
-        <projectUrl>https://github.com/NuGet/NuGet.Services.Platform</projectUrl>
+        <licenseUrl>https://github.com/NuGet/NuGet.Services.Work/blob/master/LICENSE</licenseUrl>
+        <projectUrl>https://github.com/NuGet/NuGet.Services.Work</projectUrl>
         <iconUrl>https://github.com/NuGet/Media/blob/master/Images/MainLogo/96x96/nuget_96.png</iconUrl>
         <requireLicenseAcceptance>false</requireLicenseAcceptance>
         <description>$description$</description>
